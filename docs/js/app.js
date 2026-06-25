@@ -12,10 +12,17 @@ let catalogueObjectUrl = null;
 
 function downloadBlob(blob, filename) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(blob);
+  link.href = url;
   link.download = filename;
+  document.body.appendChild(link);
   link.click();
-  URL.revokeObjectURL(link.href);
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function showError(message) {
+  window.alert(message);
 }
 
 function updateLabelPreview() {
@@ -72,30 +79,40 @@ document.querySelectorAll('.tab').forEach((tab) => {
 });
 
 document.getElementById('download-pdf').addEventListener('click', async () => {
-  const product = getProductData(form);
-  if (!product.name || !product.strength || !product.molFormula || !product.pubchemCid) {
-    form.reportValidity();
-    return;
-  }
+  try {
+    const product = getProductData(form);
+    if (!product.name || !product.strength || !product.molFormula || !product.pubchemCid) {
+      form.reportValidity();
+      return;
+    }
 
-  const sizeKey = document.getElementById('label_size').value;
-  const dims = LABEL_DIMENSIONS[sizeKey];
-  const pdfBytes = await renderLabelPdf(product, sizeKey);
-  const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-  downloadBlob(blob, `${safeFilename(product.name)}_label_${dims.widthIn}x${dims.heightIn}.pdf`);
+    const sizeKey = document.getElementById('label_size').value;
+    const dims = LABEL_DIMENSIONS[sizeKey];
+    const pdfBytes = await renderLabelPdf(product, sizeKey);
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    downloadBlob(blob, `${safeFilename(product.name)}_label_${dims.widthIn}x${dims.heightIn}.pdf`);
+  } catch (error) {
+    console.error(error);
+    showError('Could not generate PDF. Please refresh and try again.');
+  }
 });
 
 document.getElementById('download-png').addEventListener('click', async () => {
-  const product = getProductData(form);
-  if (!product.name || !product.strength || !product.molFormula || !product.pubchemCid) {
-    form.reportValidity();
-    return;
-  }
+  try {
+    const product = getProductData(form);
+    if (!product.name || !product.strength || !product.molFormula || !product.pubchemCid) {
+      form.reportValidity();
+      return;
+    }
 
-  const sizeKey = document.getElementById('png_size').value;
-  const { width, height } = PNG_DIMENSIONS[sizeKey];
-  const blob = await renderCataloguePng(product, sizeKey);
-  downloadBlob(blob, `${safeFilename(product.name)}_catalogue_${width}x${height}.png`);
+    const sizeKey = document.getElementById('png_size').value;
+    const { width, height } = PNG_DIMENSIONS[sizeKey];
+    const blob = await renderCataloguePng(product, sizeKey);
+    downloadBlob(blob, `${safeFilename(product.name)}_catalogue_${width}x${height}.png`);
+  } catch (error) {
+    console.error(error);
+    showError('Could not generate PNG. Please refresh and try again.');
+  }
 });
 
 updatePreview();

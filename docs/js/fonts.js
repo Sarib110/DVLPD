@@ -2,13 +2,22 @@ let regularBytes = null;
 let boldBytes = null;
 let canvasFontsReady = false;
 
-const BASE = import.meta.url.replace(/\/js\/fonts\.js$/, '/');
+const REGULAR_FONT_URL = new URL('../fonts/DejaVuSans.ttf', import.meta.url).href;
+const BOLD_FONT_URL = new URL('../fonts/DejaVuSans-Bold.ttf', import.meta.url).href;
+
+async function fetchFontBytes(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Font not found: ${url}`);
+  }
+  return response.arrayBuffer();
+}
 
 export async function loadFontBytes() {
   if (!regularBytes) {
     const [regular, bold] = await Promise.all([
-      fetch(`${BASE}../fonts/DejaVuSans.ttf`).then((r) => r.arrayBuffer()),
-      fetch(`${BASE}../fonts/DejaVuSans-Bold.ttf`).then((r) => r.arrayBuffer()),
+      fetchFontBytes(REGULAR_FONT_URL),
+      fetchFontBytes(BOLD_FONT_URL),
     ]);
     regularBytes = regular;
     boldBytes = bold;
@@ -19,8 +28,8 @@ export async function loadFontBytes() {
 export async function ensureCanvasFonts() {
   if (canvasFontsReady) return;
 
-  const regular = new FontFace('DejaVu', `url(${BASE}../fonts/DejaVuSans.ttf)`);
-  const bold = new FontFace('DejaVu-Bold', `url(${BASE}../fonts/DejaVuSans-Bold.ttf)`);
+  const regular = new FontFace('DejaVu', `url(${REGULAR_FONT_URL})`);
+  const bold = new FontFace('DejaVu-Bold', `url(${BOLD_FONT_URL})`);
   await Promise.all([regular.load(), bold.load()]);
   document.fonts.add(regular);
   document.fonts.add(bold);
