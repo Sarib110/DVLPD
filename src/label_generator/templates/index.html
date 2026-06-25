@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="workspace">
+  <section class="panel form-panel">
+    <h1>Product Details</h1>
+    <p class="panel-desc">Enter product information once, then export a print label or catalogue image.</p>
+
+    <form id="product-form" class="product-form">
+      <label>
+        <span>Name</span>
+        <input type="text" name="name" id="name" placeholder="e.g. TB-500" required>
+      </label>
+
+      <label>
+        <span>Strength</span>
+        <input type="text" name="strength" id="strength" placeholder="e.g. 10mg" required>
+      </label>
+
+      <label>
+        <span>Mol. Formula</span>
+        <input type="text" name="mol_formula" id="mol_formula" placeholder="e.g. C212H350N56O78S" required>
+        <small class="hint">Plain text is auto-converted to subscript layout</small>
+      </label>
+
+      <label>
+        <span>Mol. Weight</span>
+        <input type="text" name="mol_weight" id="mol_weight" placeholder="e.g. 4963.44 g/mol">
+        <small class="hint">Shown on catalogue PNG only</small>
+      </label>
+
+      <label>
+        <span>PubChem CID</span>
+        <input type="text" name="pubchem_cid" id="pubchem_cid" placeholder="e.g. 16132341" required>
+      </label>
+
+      <div class="export-section">
+        <h2>Export Label (PDF)</h2>
+        <div class="export-row">
+          <select name="label_size" id="label_size">
+            {% for size in label_sizes %}
+            <option value="{{ size.value }}">{{ size.label }}</option>
+            {% endfor %}
+          </select>
+          <button type="button" class="btn btn-primary" id="download-pdf">Download PDF</button>
+        </div>
+      </div>
+
+      <div class="export-section">
+        <h2>Export Catalogue (PNG)</h2>
+        <div class="export-row">
+          <select name="png_size" id="png_size">
+            {% for size in png_sizes %}
+            <option value="{{ size.value }}">{{ size.label }}</option>
+            {% endfor %}
+          </select>
+          <button type="button" class="btn btn-secondary" id="download-png">Download PNG</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel preview-panel">
+    <div class="preview-tabs">
+      <button type="button" class="tab active" data-tab="label">Label Preview</button>
+      <button type="button" class="tab" data-tab="catalogue">Catalogue Preview</button>
+    </div>
+
+    <div class="preview-content">
+      <div id="label-preview-wrap" class="preview-wrap active">
+        <div id="label-preview" class="label-preview" data-ratio="2">
+          <div class="label-name preview-name">Product Name</div>
+          <div class="label-formula-block">
+            <div class="label-formula-label">Mol. Formula</div>
+            <div class="label-formula preview-formula">C<sub>x</sub>H<sub>y</sub></div>
+          </div>
+          <div class="label-strength preview-strength">10mg</div>
+          <div class="label-cid preview-cid">CID: 000000</div>
+        </div>
+        <p class="preview-note">Label preview scales for display. PDF exports at exact print dimensions.</p>
+      </div>
+
+      <div id="catalogue-preview-wrap" class="preview-wrap">
+        <img id="catalogue-preview" class="catalogue-preview" alt="Catalogue preview">
+        <p class="preview-note">Catalogue preview updates as you type.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const form = document.getElementById('product-form');
+const labelPreview = document.getElementById('label-preview');
+const cataloguePreview = document.getElementById('catalogue-preview');
+
+const subscriptMap = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+const subToDigit = Object.fromEntries(Object.entries(subscriptMap).map(([k,v]) => [v,k]));
+
+function formatFormulaClient(formula) {
+  let normalized = formula;
+  for (const [sub, digit] of Object.entries(subToDigit)) {
+    normalized = normalized.split(sub).join(digit);
+  }
+  return normalized.replace(/([A-Z][a-z]?)(\d*)/g, (_, element, count) => {
+    if (!count) return element;
+    return element + count.split('').map(d => subscriptMap[d] || d).join('');
+  });
+}
+
+function formatCid(cid) {
+  const trimmed = cid.trim();
+  if (!trimmed) return 'CID: 000000';
+  if (trimmed.toUpperCase().startsWith('CID:')) {
+    return 'CID: ' + trimmed.split(':').slice(1).join(':').trim();
+  }
+  return 'CID: ' + trimmed;
+}
+
+function getFormData() {
+  return new FormData(form);
+}
+
+function updateLabelPreview() {
+  const data = getFormData();
+  const name = data.get('name') || 'Product Name';
+  const strength = data.get('strength') || '10mg';
+  const formula = formatFormulaClient(data.get('mol_formula') || 'CₙHₘ');
+  const cid = formatCid(data.get('pubchem_cid') || '');
+
+  labelPreview.querySelector('.preview-name').textContent = name;
+  labelPreview.querySelector('.preview-formula').textContent = formula;
+  labelPreview.querySelector('.preview-strength').textContent = strength;
+  labelPreview.querySelector('.preview-cid').textContent = cid;
+
+  const sizeSelect = document.getElementById('label_size');
+  const selected = sizeSelect.options[sizeSelect.selectedIndex].text;
+  const match = selected.match(/([\d.]+)"\s*×\s*([\d.]+)"/);
+  if (match) {
+    const w = parseFloat(match[1]);
+    const h = parseFloat(match[2]);
+    labelPreview.style.aspectRatio = `${w} / ${h}`;
+  }
+}
+
+let previewTimer;
+async function updateCataloguePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(async () => {
+    const data = getFormData();
+    if (!data.get('name') || !data.get('strength') || !data.get('mol_formula') || !data.get('pubchem_cid')) {
+      return;
+    }
+    const response = await fetch('/api/preview/png', { method: 'POST', body: data });
+    if (response.ok) {
+      const blob = await response.blob();
+      cataloguePreview.src = URL.createObjectURL(blob);
+    }
+  }, 350);
+}
+
+function updatePreview() {
+  updateLabelPreview();
+  updateCataloguePreview();
+}
+
+form.addEventListener('input', updatePreview);
+document.getElementById('label_size').addEventListener('change', updateLabelPreview);
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.preview-wrap').forEach(w => w.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab === 'label' ? 'label-preview-wrap' : 'catalogue-preview-wrap').classList.add('active');
+  });
+});
+
+async function downloadExport(url) {
+  const data = getFormData();
+  const response = await fetch(url, { method: 'POST', body: data });
+  if (!response.ok) return;
+  const blob = await response.blob();
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="(.+)"/);
+  const filename = match ? match[1] : 'export';
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+}
+
+document.getElementById('download-pdf').addEventListener('click', () => downloadExport('/api/export/pdf'));
+document.getElementById('download-png').addEventListener('click', () => downloadExport('/api/export/png'));
+
+updatePreview();
+</script>
+{% endblock %}

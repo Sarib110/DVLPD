@@ -1,0 +1,285 @@
+:root {
+  --vibrant-blue: #00b0ef;
+  --soft-sky-blue: #7ed2f6;
+  --teal: #60bdb4;
+  --dark-navy: #0b1f33;
+  --white: #ffffff;
+  --gray-100: #f4f7fa;
+  --gray-300: #d7e0ea;
+  --gray-600: #5b6b7a;
+  --black: #111111;
+  --shadow: 0 12px 40px rgba(11, 31, 51, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  color: var(--black);
+  background: linear-gradient(180deg, #eef6fb 0%, #f8fbfd 240px, #f4f7fa 100%);
+  min-height: 100vh;
+}
+
+.site-header {
+  background: var(--dark-navy);
+  color: var(--white);
+  border-bottom: 4px solid var(--vibrant-blue);
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 35%, var(--vibrant-blue) 0 2px, transparent 3px),
+    radial-gradient(circle at 55% 25%, var(--soft-sky-blue) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 55%, var(--teal) 0 2px, transparent 3px),
+    radial-gradient(circle at 40% 70%, var(--vibrant-blue) 0 2px, transparent 3px),
+    #0f2a44;
+}
+
+.brand-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.brand-subtitle {
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  opacity: 0.85;
+}
+
+.header-tagline {
+  margin: 0;
+  color: var(--soft-sky-blue);
+  font-size: 0.95rem;
+}
+
+.main-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.panel {
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+
+.panel h1,
+.panel h2 {
+  margin: 0 0 0.75rem;
+}
+
+.panel h1 {
+  font-size: 1.5rem;
+}
+
+.panel h2 {
+  font-size: 1rem;
+  color: var(--dark-navy);
+}
+
+.panel-desc {
+  margin: 0 0 1.25rem;
+  color: var(--gray-600);
+}
+
+.product-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.product-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.product-form input,
+.product-form select {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--gray-300);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--gray-100);
+}
+
+.product-form input:focus,
+.product-form select:focus {
+  outline: 2px solid rgba(0, 176, 239, 0.35);
+  border-color: var(--vibrant-blue);
+  background: var(--white);
+}
+
+.hint {
+  color: var(--gray-600);
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.export-section {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--gray-300);
+}
+
+.export-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+}
+
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--vibrant-blue);
+  color: var(--white);
+}
+
+.btn-secondary {
+  background: var(--teal);
+  color: var(--white);
+}
+
+.btn:hover {
+  filter: brightness(0.95);
+}
+
+.preview-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tab {
+  border: 1px solid var(--gray-300);
+  background: var(--gray-100);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.tab.active {
+  background: var(--dark-navy);
+  color: var(--white);
+  border-color: var(--dark-navy);
+}
+
+.preview-wrap {
+  display: none;
+}
+
+.preview-wrap.active {
+  display: block;
+}
+
+.label-preview {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  aspect-ratio: 2 / 1;
+  background: var(--white);
+  border: 2px solid var(--black);
+  padding: 1rem 2.5rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+}
+
+.label-name,
+.label-strength {
+  font-weight: 800;
+  font-size: clamp(1rem, 3.5vw, 1.6rem);
+}
+
+.label-formula-block {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.label-formula-label {
+  font-weight: 700;
+  font-size: clamp(0.65rem, 2vw, 0.85rem);
+}
+
+.label-formula {
+  font-size: clamp(0.75rem, 2.2vw, 1rem);
+}
+
+.label-cid {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  transform-origin: center;
+  font-size: clamp(0.55rem, 1.6vw, 0.75rem);
+  white-space: nowrap;
+}
+
+.catalogue-preview {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  border-radius: 8px;
+  border: 1px solid var(--gray-300);
+  background: var(--white);
+}
+
+.preview-note {
+  margin: 0.85rem 0 0;
+  color: var(--gray-600);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
