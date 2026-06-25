@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DVLPD Labs Label Generator</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"></div>
+        <div>
+          <div class="brand-title">DVLPD</div>
+          <div class="brand-subtitle">LABS</div>
+        </div>
+      </div>
+      <p class="header-tagline">Product Label &amp; Catalogue Generator</p>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="workspace">
+      <section class="panel form-panel">
+        <h1>Product Details</h1>
+        <p class="panel-desc">Enter product information once, then export a print label or catalogue image.</p>
+
+        <form id="product-form" class="product-form">
+          <label>
+            <span>Name</span>
+            <input type="text" name="name" id="name" placeholder="e.g. TB-500" required>
+          </label>
+
+          <label>
+            <span>Strength</span>
+            <input type="text" name="strength" id="strength" placeholder="e.g. 10mg" required>
+          </label>
+
+          <label>
+            <span>Mol. Formula</span>
+            <input type="text" name="mol_formula" id="mol_formula" placeholder="e.g. C212H350N56O78S" required>
+            <small class="hint">Plain text is auto-converted to subscript layout</small>
+          </label>
+
+          <label>
+            <span>Mol. Weight</span>
+            <input type="text" name="mol_weight" id="mol_weight" placeholder="e.g. 4963.44 g/mol">
+            <small class="hint">Shown on catalogue PNG only</small>
+          </label>
+
+          <label>
+            <span>PubChem CID</span>
+            <input type="text" name="pubchem_cid" id="pubchem_cid" placeholder="e.g. 16132341" required>
+          </label>
+
+          <div class="export-section">
+            <h2>Export Label (PDF)</h2>
+            <div class="export-row">
+              <select name="label_size" id="label_size">
+                <option value="small">1.5" × 0.75"</option>
+                <option value="medium">1.75" × 0.75"</option>
+                <option value="large">3.4" × 0.94"</option>
+              </select>
+              <button type="button" class="btn btn-primary" id="download-pdf">Download PDF</button>
+            </div>
+          </div>
+
+          <div class="export-section">
+            <h2>Export Catalogue (PNG)</h2>
+            <div class="export-row">
+              <select name="png_size" id="png_size">
+                <option value="800x600">800 × 600</option>
+                <option value="1200x900">1200 × 900</option>
+              </select>
+              <button type="button" class="btn btn-secondary" id="download-png">Download PNG</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="preview-tabs">
+          <button type="button" class="tab active" data-tab="label">Label Preview</button>
+          <button type="button" class="tab" data-tab="catalogue">Catalogue Preview</button>
+        </div>
+
+        <div class="preview-content">
+          <div id="label-preview-wrap" class="preview-wrap active">
+            <div id="label-preview" class="label-preview">
+              <div class="label-name preview-name">Product Name</div>
+              <div class="label-formula-block">
+                <div class="label-formula-label">Mol. Formula</div>
+                <div class="label-formula preview-formula">CₙHₘ</div>
+              </div>
+              <div class="label-strength preview-strength">10mg</div>
+              <div class="label-cid preview-cid">CID: 000000</div>
+            </div>
+            <p class="preview-note">Label preview scales for display. PDF exports at exact print dimensions.</p>
+          </div>
+
+          <div id="catalogue-preview-wrap" class="preview-wrap">
+            <img id="catalogue-preview" class="catalogue-preview" alt="Catalogue preview">
+            <p class="preview-note">Catalogue preview updates as you type.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

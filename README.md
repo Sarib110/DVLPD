@@ -1,6 +1,33 @@
 # DVLPD Labs — Label & Catalogue Generator
 
-A simple web app for generating print-ready product labels (PDF) and digital catalogue cards (PNG).
+Generate print-ready product labels (PDF) and digital catalogue cards (PNG).
+
+## GitHub Pages (recommended — free, no card)
+
+The static app in `docs/` runs entirely in the browser. Deploy to GitHub Pages at no cost.
+
+### One-time setup
+
+1. Push this repo to GitHub
+2. Go to **Settings → Pages**
+3. Under **Build and deployment**:
+   - **Source:** GitHub Actions
+4. Push to `main` — the workflow deploys `docs/` automatically
+
+Your site will be live at:
+
+`https://<username>.github.io/<repo-name>/`
+
+For this repo: `https://sarib110.github.io/DVLPD/`
+
+### Local preview (static)
+
+```bash
+cd docs
+python -m http.server 8080
+```
+
+Open http://localhost:8080
 
 ## Features
 
@@ -9,46 +36,30 @@ A simple web app for generating print-ready product labels (PDF) and digital cat
 - PDF labels at exact print sizes: 1.5"×0.75", 1.75"×0.75", 3.4"×0.94"
 - PNG catalogue cards at 800×600 or 1200×900 (4:3)
 - DVLPD Labs branded UI
+- No server, no login, no credit card
 
-## Local development
+## Python server version (optional)
+
+The `src/` folder contains an optional FastAPI server (for Docker/VPS hosting).
 
 ```bash
-cd label-generator
 uv sync
 uv run label-generator
 ```
 
-Open http://localhost:8000
-
-## Run tests
+## Run tests (Python server)
 
 ```bash
 uv run pytest
 ```
 
-## Docker deployment
+## Docker (optional server deploy)
 
 ```bash
 docker build -t dvlpd-label-generator .
 docker run -p 8000:8000 dvlpd-label-generator
 ```
 
-## Production hosting
-
-1. Build and run the Docker container on your VPS or PaaS (Railway, Render, etc.)
-2. Point your domain to the server
-3. Put a reverse proxy (Caddy or Nginx) in front with HTTPS (Let's Encrypt)
-
-Example Caddyfile:
-
-```
-labels.yourdomain.com {
-    reverse_proxy localhost:8000
-}
-```
-
-No database is required. The app is open (no login) — restrict access via network or reverse-proxy auth if needed.
-
 ## Logo
 
-Place a `logo.png` in `src/label_generator/static/` and update the header template when the client provides the final DVLPD Labs logo asset.
+Place `logo.png` in `docs/` and update the header in `docs/index.html` when the client provides the final DVLPD Labs logo.
