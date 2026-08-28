@@ -70,10 +70,7 @@
       <div id="label-preview-wrap" class="preview-wrap active">
         <div id="label-preview" class="label-preview" data-ratio="2">
           <div class="label-name preview-name">Product Name</div>
-          <div class="label-formula-block">
-            <div class="label-formula-label">Mol. Formula</div>
-            <div class="label-formula preview-formula">C<sub>x</sub>H<sub>y</sub></div>
-          </div>
+          <div class="label-formula preview-formula">C<sub>n</sub>H<sub>m</sub></div>
           <div class="label-strength preview-strength">10mg</div>
           <div class="label-cid preview-cid">CID: 000000</div>
         </div>
@@ -96,15 +93,26 @@ const cataloguePreview = document.getElementById('catalogue-preview');
 const subscriptMap = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
 const subToDigit = Object.fromEntries(Object.entries(subscriptMap).map(([k,v]) => [v,k]));
 
-function formatFormulaClient(formula) {
-  let normalized = formula;
+function normalizeDigits(formula) {
+  let normalized = formula || '';
   for (const [sub, digit] of Object.entries(subToDigit)) {
     normalized = normalized.split(sub).join(digit);
   }
-  return normalized.replace(/([A-Z][a-z]?)(\d*)/g, (_, element, count) => {
-    if (!count) return element;
-    return element + count.split('').map(d => subscriptMap[d] || d).join('');
-  });
+  return normalized.trim();
+}
+
+function formatFormulaHtml(formula) {
+  const normalized = normalizeDigits(formula);
+  if (!normalized) return '';
+  const pattern = /([A-Z][a-z]?|\d+|[^A-Za-z0-9]+)/g;
+  let html = '';
+  let match;
+  while ((match = pattern.exec(normalized)) !== null) {
+    const token = match[1];
+    const escaped = token.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    html += /^\d+$/.test(token) ? `<sub>${escaped}</sub>` : escaped;
+  }
+  return html;
 }
 
 function formatCid(cid) {
@@ -124,11 +132,11 @@ function updateLabelPreview() {
   const data = getFormData();
   const name = data.get('name') || 'Product Name';
   const strength = data.get('strength') || '10mg';
-  const formula = formatFormulaClient(data.get('mol_formula') || 'CₙHₘ');
+  const formulaHtml = formatFormulaHtml(data.get('mol_formula') || 'CnHm');
   const cid = formatCid(data.get('pubchem_cid') || '');
 
   labelPreview.querySelector('.preview-name').textContent = name;
-  labelPreview.querySelector('.preview-formula').textContent = formula;
+  labelPreview.querySelector('.preview-formula').innerHTML = formulaHtml;
   labelPreview.querySelector('.preview-strength').textContent = strength;
   labelPreview.querySelector('.preview-cid').textContent = cid;
 

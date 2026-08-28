@@ -1,10 +1,13 @@
 export const LABEL_LAYOUT = {
-  name: { x: 0.5, y: 0.18, scale: 1.0, bold: true },
-  formula_label: { x: 0.5, y: 0.46, scale: 0.38, bold: true },
-  formula: { x: 0.5, y: 0.56, scale: 0.42, bold: false },
-  strength: { x: 0.5, y: 0.82, scale: 1.0, bold: true },
-  cid: { x: 0.965, y: 0.5, scale: 0.32, bold: false, rotation: 90 },
+  // Tuned to match client "Original" vial label proportions (Helvetica, no Mol. Formula row).
+  name: { x: 0.5, y: 0.20, scale: 0.90, bold: true },
+  formula: { x: 0.5, y: 0.48, scale: 0.52, bold: false },
+  strength: { x: 0.5, y: 0.78, scale: 1.15, bold: true },
+  cid: { x: 0.985, y: 0.5, scale: 0.28, bold: false, rotation: 90 },
 };
+
+export const FORMULA_SUBSCRIPT_SCALE = 0.62;
+export const FORMULA_SUBSCRIPT_OFFSET = 0.28;
 
 export const LABEL_DIMENSIONS = {
   small: { widthIn: 1.5, heightIn: 0.75, label: '1.5" × 0.75"' },

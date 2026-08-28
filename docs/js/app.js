@@ -1,5 +1,10 @@
 import { LABEL_DIMENSIONS, PNG_DIMENSIONS } from './constants.js';
-import { formatFormula, formatCid, getProductData, safeFilename } from './formula.js';
+import {
+  formatFormulaHtml,
+  formatCid,
+  getProductData,
+  safeFilename,
+} from './formula.js';
 import { renderLabelPdf } from './label-pdf.js';
 import { cataloguePreviewDataUrl, renderCataloguePng } from './catalogue-png.js';
 
@@ -29,11 +34,13 @@ function updateLabelPreview() {
   const product = getProductData(form);
   const name = product.name || 'Product Name';
   const strength = product.strength || '10mg';
-  const formula = product.formattedFormula || formatFormula('CnHm');
+  const formulaHtml = product.molFormula
+    ? formatFormulaHtml(product.molFormula)
+    : formatFormulaHtml('CnHm');
   const cid = product.formattedCid || formatCid('');
 
   labelPreview.querySelector('.preview-name').textContent = name;
-  labelPreview.querySelector('.preview-formula').textContent = formula;
+  labelPreview.querySelector('.preview-formula').innerHTML = formulaHtml;
   labelPreview.querySelector('.preview-strength').textContent = strength;
   labelPreview.querySelector('.preview-cid').textContent = cid;
 

@@ -7,18 +7,50 @@ const SUB_TO_DIGIT = Object.fromEntries(
   Object.entries(SUBSCRIPT_MAP).map(([digit, sub]) => [sub, digit]),
 );
 
-export function formatFormula(formula) {
-  if (!formula) return '';
-
-  let normalized = formula.trim();
+function normalizeDigits(formula) {
+  let normalized = (formula || '').trim();
   for (const [sub, digit] of Object.entries(SUB_TO_DIGIT)) {
     normalized = normalized.split(sub).join(digit);
   }
+  return normalized;
+}
 
-  return normalized.replace(/([A-Z][a-z]?)(\d*)/g, (_, element, count) => {
+export function formatFormula(formula) {
+  if (!formula) return '';
+
+  return normalizeDigits(formula).replace(/([A-Z][a-z]?)(\d*)/g, (_, element, count) => {
     if (!count) return element;
     return element + count.split('').map((d) => SUBSCRIPT_MAP[d] || d).join('');
   });
+}
+
+export function parseFormulaSegments(formula) {
+  const normalized = normalizeDigits(formula);
+  if (!normalized) return [];
+
+  const segments = [];
+  const pattern = /([A-Z][a-z]?|\d+|[^A-Za-z0-9]+)/g;
+  let match;
+  while ((match = pattern.exec(normalized)) !== null) {
+    const token = match[1];
+    segments.push({
+      text: token,
+      subscript: /^\d+$/.test(token),
+    });
+  }
+  return segments;
+}
+
+export function formatFormulaHtml(formula) {
+  return parseFormulaSegments(formula)
+    .map(({ text, subscript }) => {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return subscript ? `<sub>${escaped}</sub>` : escaped;
+    })
+    .join('');
 }
 
 export function formatCid(cid) {

@@ -223,41 +223,50 @@ body {
   aspect-ratio: 2 / 1;
   background: var(--white);
   border: 2px solid var(--black);
-  padding: 1rem 2.5rem 1rem 1rem;
+  padding: 8% 10% 8% 6%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   text-align: center;
+  font-family: Helvetica, Arial, sans-serif;
+  color: #000;
 }
 
-.label-name,
-.label-strength {
-  font-weight: 800;
-  font-size: clamp(1rem, 3.5vw, 1.6rem);
-}
-
-.label-formula-block {
-  display: grid;
-  gap: 0.15rem;
-}
-
-.label-formula-label {
+.label-name {
   font-weight: 700;
-  font-size: clamp(0.65rem, 2vw, 0.85rem);
+  font-size: clamp(1.05rem, 4.2vw, 1.55rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+
+.label-strength {
+  font-weight: 700;
+  font-size: clamp(1.2rem, 5vw, 1.85rem);
+  line-height: 1.05;
 }
 
 .label-formula {
-  font-size: clamp(0.75rem, 2.2vw, 1rem);
+  font-weight: 400;
+  font-size: clamp(0.72rem, 2.6vw, 0.98rem);
+  line-height: 1.1;
+}
+
+.label-formula sub {
+  font-size: 0.62em;
+  vertical-align: baseline;
+  position: relative;
+  top: 0.28em;
 }
 
 .label-cid {
   position: absolute;
-  right: 0.35rem;
+  right: 0.15rem;
   top: 50%;
   transform: translateY(-50%) rotate(90deg);
   transform-origin: center;
-  font-size: clamp(0.55rem, 1.6vw, 0.75rem);
+  font-weight: 400;
+  font-size: clamp(0.5rem, 1.5vw, 0.7rem);
   white-space: nowrap;
 }
 
